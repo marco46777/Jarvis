@@ -1,0 +1,50 @@
+main.jarvis { max-width: 1100px; padding: 20px 16px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; }
+main.jarvis .centro { display: contents; }
+
+/* Cabecera a todo lo ancho */
+main.jarvis header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; text-align: left; border-bottom: 1px solid #312e81; padding-bottom: 14px; }
+main.jarvis .orbe { width: 72px; height: 72px; box-shadow: 0 0 24px #7c3aed88; }
+main.jarvis .orbe.activo { box-shadow: 0 0 36px 6px #38bdf8; }
+main.jarvis h1 { font-size: 30px; margin: 0; }
+main.jarvis header p { margin: 0; }
+main.jarvis select { margin-left: auto; max-width: 100%; background: #15123a; color: #eef2ff; border: 1px solid #4f46e5; border-radius: 8px; padding: 8px; }
+
+/* Conversación y panel con el mismo alto y estilo */
+main.jarvis .consola, .panel { height: calc(100svh - 160px); min-height: 480px; box-sizing: border-box; }
+main.jarvis .consola, .tablero div, .tarjeta { background: #15123acc; border: 1px solid #312e81; border-radius: 14px; padding: 14px; }
+main.jarvis .consola { display: flex; flex-direction: column; }
+.chat { flex: 1; min-height: 0; height: auto; }
+.chat .burbuja { max-width: 85%; margin: 0; padding: 10px 14px; line-height: 1.4; overflow-x: auto; flex-shrink: 0; }
+.chat .burbuja.jarvis { background: #0c0a24; border-radius: 4px 14px 14px 4px; }
+.chat .burbuja p { max-width: none; padding: 0; background: none; border: 0; }
+.chat table { border-collapse: collapse; margin: 8px 0; font-size: 14px; }
+.chat th, .chat td { border: 1px solid #4f46e5; padding: 4px 8px; }
+.chat button { margin: 6px 6px 0 0; }
+
+.panel { display: flex; flex-direction: column; gap: 12px; text-align: left; overflow-y: auto; }
+.panel > * { flex-shrink: 0; }
+.tablero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; font-size: 12px; }
+.tablero div { padding: 10px 4px; }
+.tablero strong { display: block; font-size: 24px; }
+.jarvis .tarjeta h2 { font-family: 'Orbitron', sans-serif; font-size: 13px; margin: 0 0 10px; color: #38bdf8; }
+.vacio { margin: 0; color: #a5b4fc; font-size: 14px; }
+.linea { list-style: none; margin: 0; padding: 0 0 0 12px; border-left: 2px solid #4f46e5; }
+.linea:empty { display: none; }
+.linea li { margin-bottom: 10px; }
+.linea time { display: block; font-size: 12px; color: #38bdf8; }
+.tareas { display: flex; flex-direction: column; gap: 8px; }
+.tareas progress { width: 100%; accent-color: #38bdf8; }
+.jarvis .tareas input { flex: none; margin-right: 8px; }
+.tareas .hecha { text-decoration: line-through; opacity: .6; }
+.panel .tarjeta:last-child button { margin: 0 6px 6px 0; font-size: 13px; padding: 8px 10px; }
+
+@media (max-width: 860px) {
+  main.jarvis { grid-template-columns: minmax(0, 1fr); }
+  main.jarvis .consola { height: 75svh; }
+  .panel { height: auto; min-height: 0; }
+}
+
+
+.chat, .panel { scrollbar-width: thin; scrollbar-color: #4f46e5 transparent; scrollbar-gutter: stable; }
+.chat { padding-right: 8px; }
+.panel { padding-right: 4px; }
