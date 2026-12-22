@@ -1,3 +1,4 @@
+
 const MODELO = 'gemini-3.8-flash'
 
 // Límite temporal por instancia
@@ -48,8 +49,9 @@ export default async function handler(req, res) {
     formato === null ||
     JSON.stringify(req.body).length > 30000 ||
     mensajes.some(m =>
+      !m ||
       typeof m.content !== 'string' ||
-      !['user', 'model'].includes(m.role)
+      !['user', 'assistant', 'model'].includes(m.role)
     )
   ) {
     return res.status(400).end()
@@ -67,10 +69,13 @@ export default async function handler(req, res) {
         systemInstruction: {
           parts: [{ text: sistema }]
         },
+
+        // Gemini utiliza "user" y "model", no "assistant"
         contents: mensajes.map(m => ({
-          role: m.role,
+          role: m.role === 'assistant' ? 'model' : m.role,
           parts: [{ text: m.content }]
         })),
+
         generationConfig: {
           responseMimeType: 'application/json',
           responseJsonSchema: formato
@@ -88,7 +93,8 @@ export default async function handler(req, res) {
     }
 
     if (!r.ok) {
-      console.error('Error de Gemini:', r.status, await r.text())
+      const errorGemini = await r.text()
+      console.error('Error de Gemini:', r.status, errorGemini)
       return res.status(502).send('Error al consultar Gemini')
     }
 
@@ -99,6 +105,7 @@ export default async function handler(req, res) {
       .join('')
 
     if (!texto) {
+      console.error('Gemini no devolvió contenido:', datos)
       return res.status(502).end()
     }
 
