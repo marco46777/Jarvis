@@ -139,11 +139,10 @@ export default function App() {
     try {
       const historial = mensajes.filter((m) => m.aviso === undefined).slice(-10)
         .map((m) => ({ role: m.de === 'yo' ? 'user' : 'assistant', content: m.texto }))
-      const acceso = localStorage.getItem('acceso') || window.prompt('Clave de acceso de Jarvis') || ''
       localStorage.setItem('acceso', acceso)
       const res = await fetch('/api/chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-acceso': acceso },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sistema: instrucciones(agenda), formato: FORMATO, mensajes: [...historial, { role: 'user', content: limpio }] }),
       })
       if (res.status === 401) localStorage.removeItem('acceso')
