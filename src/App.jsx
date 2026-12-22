@@ -139,13 +139,11 @@ export default function App() {
     try {
       const historial = mensajes.filter((m) => m.aviso === undefined).slice(-10)
         .map((m) => ({ role: m.de === 'yo' ? 'user' : 'assistant', content: m.texto }))
-      localStorage.setItem('acceso', acceso)
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sistema: instrucciones(agenda), formato: FORMATO, mensajes: [...historial, { role: 'user', content: limpio }] }),
       })
-      if (res.status === 401) localStorage.removeItem('acceso')
       if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 200)}`)
       const r = await res.json()
       const eventos = (r.eventos || []).filter((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.fecha) && /^\d{2}:\d{2}$/.test(e.hora) && e.titulo)
