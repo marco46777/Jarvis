@@ -95,7 +95,10 @@ export default async function handler(req, res) {
     if (!r.ok) {
       const errorGemini = await r.text()
       console.error('Error de Gemini:', r.status, errorGemini)
-      return res.status(502).send('Error al consultar Gemini')
+return res.status(502).json({
+  error: 'Error al consultar Gemini',
+  detalle: errorGemini
+})
     }
 
     const datos = await r.json()
