@@ -1,5 +1,4 @@
-
-const MODELO = 'gemini-3.8-flash'
+const MODELO = 'gemini-3.5-flash-lite'
 
 // Límite temporal por instancia
 const solicitudes = new Map()
