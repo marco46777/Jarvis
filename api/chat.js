@@ -1,25 +1,56 @@
-
 const MODELO = 'gemini-3.8-flash'
+
+// Límite temporal por instancia
+const solicitudes = new Map()
+const LIMITE = 10
+const VENTANA = 60 * 1000
 
 export default async function handler(req, res) {
   const { GEMINI_API_KEY } = process.env
 
-  // Solo aceptar solicitudes POST
   if (req.method !== 'POST') {
     return res.status(405).end()
   }
 
-  // Comprobar que exista la clave de Gemini
   if (!GEMINI_API_KEY) {
     return res.status(500).send('API Key no configurada')
   }
 
+  // Identificar IP
+  const ip = req.headers['x-forwarded-for']
+    ?.split(',')[0]?.trim() || 'desconocida'
+
+  const ahora = Date.now()
+  const registro = solicitudes.get(ip)
+
+  if (registro && ahora - registro.inicio < VENTANA) {
+    if (registro.total >= LIMITE) {
+      return res.status(429).send('Demasiadas solicitudes. Intenta más tarde.')
+    }
+
+    registro.total++
+  } else {
+    solicitudes.set(ip, {
+      inicio: ahora,
+      total: 1
+    })
+  }
+
   const { sistema, mensajes, formato } = req.body || {}
 
-  // Validar los datos recibidos
+  // Validar información
   if (
     !Array.isArray(mensajes) ||
-    JSON.stringify(req.body).length > 30000
+    mensajes.length === 0 ||
+    mensajes.length > 20 ||
+    typeof sistema !== 'string' ||
+    typeof formato !== 'object' ||
+    formato === null ||
+    JSON.stringify(req.body).length > 30000 ||
+    mensajes.some(m =>
+      typeof m.content !== 'string' ||
+      !['user', 'model'].includes(m.role)
+    )
   ) {
     return res.status(400).end()
   }
@@ -36,8 +67,8 @@ export default async function handler(req, res) {
         systemInstruction: {
           parts: [{ text: sistema }]
         },
-        contents: mensajes.map((m) => ({
-          role: m.role === 'user' ? 'user' : 'model',
+        contents: mensajes.map(m => ({
+          role: m.role,
           parts: [{ text: m.content }]
         })),
         generationConfig: {
@@ -48,28 +79,34 @@ export default async function handler(req, res) {
     }
   )
 
-  let r = await pedir()
+  try {
+    let r = await pedir()
 
-  if (r.status === 503) {
-    await new Promise((ok) => setTimeout(ok, 1500))
-    r = await pedir()
+    if (r.status === 503) {
+      await new Promise(ok => setTimeout(ok, 1500))
+      r = await pedir()
+    }
+
+    if (!r.ok) {
+      console.error('Error de Gemini:', r.status, await r.text())
+      return res.status(502).send('Error al consultar Gemini')
+    }
+
+    const datos = await r.json()
+
+    const texto = datos.candidates?.[0]?.content?.parts
+      ?.map(p => p.text || '')
+      .join('')
+
+    if (!texto) {
+      return res.status(502).end()
+    }
+
+    res.setHeader('Content-Type', 'application/json')
+    return res.status(200).send(texto)
+
+  } catch (error) {
+    console.error('Error:', error)
+    return res.status(500).send('Error interno del servidor')
   }
-
-  if (!r.ok) {
-    console.error('Error de Gemini:', r.status, await r.text())
-    return res.status(502).send('Error al consultar Gemini')
-  }
-
-  const datos = await r.json()
-
-  const texto = datos.candidates?.[0]?.content?.parts
-    ?.map((p) => p.text || '')
-    .join('')
-
-  if (!texto) {
-    return res.status(502).end()
-  }
-
-  res.setHeader('Content-Type', 'application/json')
-  return res.status(200).send(texto)
 }
